@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>No-Code Builder — V4</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g50:#FAFAFA;--g100:#F5F5F5;--g200:#E9EAEB;--g300:#D5D7DA;
+  --g400:#A4A7AE;--g500:#717680;--g600:#535862;--g700:#414651;--g800:#252B37;--g900:#181D27;
+  --b50:#F1F6FD;--b100:#E0EAF9;--b500:#5585DC;--b600:#406AD0;--b700:#3757BE;
+  --ok50:#EEF7EE;--ok600:#22863A;--ok700:#316434;
+  --err50:#FFF0EF;--err:#98443D;--warn50:#FEF7EE;--warn:#DE5B19;
+  --surface:#FFF;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;
+  --rs:6px;--rm:8px;--rl:10px;--rxl:12px;--r2xl:16px;
+  --font:'Geist',system-ui,sans-serif;--mono:'Geist Mono',monospace;
+  --shd-xs:0 1px 2px rgba(10,13,18,.06);
+  --shd-sm:0 1px 3px rgba(10,13,18,.10),0 1px 2px rgba(10,13,18,.06);
+  --shd-md:0 4px 8px rgba(10,13,18,.10),0 2px 4px rgba(10,13,18,.06);
+  --shd-lg:0 12px 32px rgba(10,13,18,.14),0 4px 8px rgba(10,13,18,.08);
+}
+html,body{height:100%;font-family:var(--font);color:var(--g900);background:var(--g100);}
+
+/* ─── MODAL OVERLAY ─── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(10,13,18,.5);
+  backdrop-filter:blur(4px);z-index:900;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-overlay.hidden{display:none;}
+.modal{
+  background:var(--surface);border-radius:var(--r2xl);
+  width:740px;max-width:calc(100vw - 48px);
+  box-shadow:var(--shd-lg);overflow:hidden;
+}
+.modal-header{
+  display:flex;flex-direction:row;align-items:flex-start;
+  justify-content:space-between;padding:var(--s6) var(--s6) var(--s5);
+}
+.modal-title-group{display:flex;flex-direction:column;gap:4px;}
+.modal-title{font-size:18px;font-weight:700;color:var(--g900);letter-spacing:-.3px;}
+.modal-sub{font-size:13px;color:var(--g500);}
+.modal-close{
+  width:28px;height:28px;border-radius:var(--rm);border:none;
+  background:var(--g100);color:var(--g500);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;flex-shrink:0;
+}
+.modal-close:hover{background:var(--g200);color:var(--g900);}
+.modal-close svg{width:14px;height:14px;stroke:currentColor;}
+.modal-cards{
+  display:flex;flex-direction:row;gap:var(--s3);
+  padding:0 var(--s6) var(--s4);
+}
+.builder-card{
+  flex:1;padding:var(--s4);border-radius:var(--rxl);
+  border:1.5px solid var(--g200);background:var(--surface);
+  cursor:pointer;transition:all .12s;display:flex;flex-direction:column;gap:var(--s3);
+  position:relative;
+}
+.builder-card:hover{border-color:var(--g300);}
+.builder-card.selected{border-color:var(--b600);background:var(--b50);}
+.builder-card-radio{
+  position:absolute;top:var(--s3);right:var(--s3);
+  width:16px;height:16px;border-radius:50%;
+  border:1.5px solid var(--g300);background:var(--surface);
+  transition:all .12s;
+}
+.builder-card.selected .builder-card-radio{
+  background:var(--b600);border-color:var(--b600);
+  box-shadow:inset 0 0 0 3px var(--surface);
+}
+.builder-card-icon{
+  width:36px;height:36px;border-radius:var(--rm);
+  background:var(--g100);display:flex;align-items:center;justify-content:center;
+}
+.builder-card.selected .builder-card-icon{background:var(--b100);}
+.builder-card-icon svg{width:18px;height:18px;stroke:var(--g500);}
+.builder-card.selected .builder-card-icon svg{stroke:var(--b600);}
+.builder-card-name{font-size:13px;font-weight:600;color:var(--g900);}
+.builder-card-badge{
+  display:inline-flex;padding:2px 8px;border-radius:100px;
+  font-size:11px;font-weight:500;font-family:var(--mono);margin-top:2px;
+}
+.badge-beginner{background:#EEF7EE;color:#316434;}
+.badge-intermediate{background:#E0EAF9;color:#3757BE;}
+.badge-advanced{background:#FEF0EF;color:#98443D;}
+.badge-ai{
+  background:linear-gradient(90deg,rgba(177,224,245,.36) 0%,rgba(204,205,233,.26) 23%,rgba(231,185,221,.24) 48%,rgba(231,208,196,.16) 73%,rgba(231,219,184,.36) 100%);
+  border:1px solid rgba(0,0,0,.065);
+  color:rgba(30,30,50,.7);
+}
+.builder-card-desc{font-size:12px;color:var(--g500);line-height:1.5;}
+.modal-desc-bar{
+  margin:0 var(--s6) var(--s5);padding:var(--s3) var(--s4);
+  border-radius:var(--rm);background:var(--g50);border:1px solid var(--g200);
+  font-size:13px;color:var(--g600);line-height:1.5;min-height:48px;
+}
+.modal-footer{
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-end;
+  gap:var(--s3);padding:var(--s4) var(--s6) var(--s6);
+  border-top:1px solid var(--g100);
+}
+.btn-cancel{
+  padding:8px var(--s5);border-radius:var(--rm);border:1px solid var(--g200);
+  background:var(--surface);font-size:13px;font-weight:500;color:var(--g700);
+  cursor:pointer;font-family:var(--font);transition:all .12s;
+}
+.btn-cancel:hover{border-color:var(--g300);}
+.btn-next{
+  padding:8px var(--s5);border-radius:var(--rm);border:none;
+  background:var(--b600);font-size:13px;font-weight:600;color:#fff;
+  cursor:pointer;font-family:var(--font);transition:background .12s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-next:hover{background:var(--b700);}
+.btn-next svg{width:13px;height:13px;stroke:#fff;}
+
+/* ─── PAGE SHELL ─── */
+.page{min-height:100vh;}
+.sb-wrap{max-width:1280px;margin:0 auto;padding:32px 40px;display:flex;flex-direction:column;gap:32px;}
+
+/* TOP BAR */
+.sb-topbar{display:flex;align-items:center;justify-content:space-between;}
+.sb-close{width:32px;height:32px;background:var(--g100);border:none;border-radius:var(--rm);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--g600);transition:background .12s;}
+.sb-close:hover{background:var(--g200);}
+.sb-close svg{width:14px;height:14px;stroke:currentColor;}
+.sb-topbar-actions{display:flex;gap:12px;align-items:center;}
+.btn-save{padding:10px 16px;border-radius:var(--rm);border:1px solid rgba(0,0,0,.09);background:var(--surface);font-size:16px;font-weight:500;color:rgba(10,13,18,.7);cursor:pointer;font-family:var(--font);transition:all .12s;}
+.btn-save:hover{border-color:var(--g300);}
+.btn-deploy{padding:10px 16px;border-radius:var(--rm);border:2px solid rgba(255,255,255,.12);background:var(--b600);font-size:16px;font-weight:500;color:#fff;cursor:pointer;font-family:var(--font);transition:background .12s;display:inline-flex;align-items:center;gap:6px;}
+.btn-deploy:hover{background:var(--b700);}
+.btn-deploy svg{width:16px;height:16px;stroke:#fff;}
+
+/* META BAR */
+.sb-metabar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.sb-strat-id{display:flex;flex-direction:column;gap:4px;}
+.sb-strat-name-row{display:flex;align-items:center;gap:12px;}
+.sb-strat-name{font-size:24px;font-weight:500;color:var(--g900);letter-spacing:-.4px;border:none;outline:none;background:transparent;font-family:var(--font);min-width:200px;}
+.sb-strat-edit{color:var(--g400);background:none;border:none;cursor:pointer;padding:3px;border-radius:4px;display:flex;align-items:center;transition:color .12s;}
+.sb-strat-edit:hover{color:var(--g700);}
+.sb-strat-edit svg{width:14px;height:14px;stroke:currentColor;}
+.sb-strat-desc{font-size:14px;color:rgba(10,13,18,.6);display:flex;align-items:center;gap:8px;}
+.sb-strat-desc-edit{color:var(--g400);background:none;border:none;cursor:pointer;display:flex;align-items:center;transition:color .12s;}
+.sb-strat-desc-edit:hover{color:var(--g700);}
+.sb-strat-desc-edit svg{width:12px;height:12px;stroke:currentColor;}
+.sb-tabs{display:flex;align-items:center;gap:20px;}
+.sb-tab{height:44px;padding:0 12px;border:1px solid transparent;background:transparent;font-size:16px;font-weight:500;color:var(--g500);font-family:var(--font);cursor:pointer;border-radius:var(--rm);transition:all .12s;}
+.sb-tab.active{background:var(--surface);border-color:var(--g300);color:var(--g700);}
+.sb-tab:not(.active):hover{color:var(--g700);}
+
+/* ─── TABS ─── */
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* ─── BUILDER LAYOUT ─── */
+.sb-content{display:flex;flex-direction:row;gap:40px;align-items:flex-start;}
+
+/* FUND PANEL (left card) */
+.fund-panel{width:320px;flex-shrink:0;background:var(--surface);border:1px solid rgba(0,0,0,.09);border-radius:var(--rxl);padding:24px 24px 20px;display:flex;flex-direction:column;gap:24px;}
+.fund-panel-title{font-size:16px;font-weight:500;color:var(--g900);}
+.asset-search-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--rm);border:1px solid rgba(0,0,0,.09);background:var(--surface);transition:all .12s;}
+.asset-search-bar:focus-within{border-color:var(--b600);box-shadow:0 0 0 3px var(--b50);}
+.asset-search-bar svg{width:16px;height:16px;stroke:rgba(10,13,18,.4);flex-shrink:0;}
+.asset-search-bar input{flex:1;border:none;outline:none;font-size:14px;color:var(--g900);background:transparent;font-family:var(--font);}
+.asset-search-bar input::placeholder{color:rgba(10,13,18,.4);}
+.asset-list{overflow-y:auto;max-height:calc(100vh - 340px);}
+.asset-row{
+  display:flex;align-items:center;gap:var(--s3);padding:10px var(--s4);
+  cursor:pointer;border-left:2px solid transparent;transition:all .1s;
+}
+.asset-row:hover{background:var(--g50);}
+.asset-row.on{background:var(--b50);border-left-color:var(--b600);}
+.asset-cb{
+  width:16px;height:16px;border-radius:4px;border:1.5px solid var(--g300);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  background:var(--surface);transition:all .12s;
+}
+.asset-row.on .asset-cb{background:var(--b600);border-color:var(--b600);}
+.asset-cb svg{width:9px;height:9px;stroke:#fff;stroke-width:2.5;opacity:0;transition:opacity .1s;}
+.asset-row.on .asset-cb svg{opacity:1;}
+.asset-logo{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;font-family:var(--mono);
+}
+.asset-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.asset-ticker{font-size:13px;font-weight:600;color:var(--g900);font-family:var(--mono);}
+.asset-row.on .asset-ticker{color:var(--b600);}
+.asset-co{font-size:11px;color:var(--g500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.asset-ret{font-size:11px;font-family:var(--mono);flex-shrink:0;}
+.asset-ret.pos{color:var(--ok700);}
+.asset-ret.neg{color:var(--err);}
+
+/* RIGHT PANEL */
+.sb-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:40px;}
+.sb-section{display:flex;flex-direction:column;gap:20px;}
+.sb-section-title{font-size:16px;font-weight:500;color:var(--g900);}
+
+/* Name input */
+.plan-name-input{
+  width:100%;padding:10px var(--s3);border:1px solid var(--g200);border-radius:var(--rm);
+  font-size:14px;color:var(--g900);font-family:var(--font);outline:none;
+  background:var(--surface);transition:border-color .12s;margin-bottom:var(--s4);
+}
+.plan-name-input:focus{border-color:var(--b600);box-shadow:0 0 0 3px var(--b50);}
+
+/* Method tabs */
+.method-tabs{
+  display:flex;border:1px solid var(--g200);border-radius:var(--rm);
+  overflow:hidden;background:var(--g100);margin-bottom:var(--s4);
+}
+.method-tab{
+  flex:1;padding:9px var(--s3);text-align:center;font-size:13px;font-weight:500;
+  color:var(--g500);cursor:pointer;background:transparent;border:none;
+  font-family:var(--font);transition:all .12s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.method-tab:hover{color:var(--g700);}
+.method-tab.active{background:var(--surface);color:var(--g900);box-shadow:var(--shd-xs);}
+.method-tab svg{width:13px;height:13px;stroke:currentColor;}
+
+/* Allocation card */
+.alloc-card{border:1px solid var(--b500);border-radius:var(--rxl);overflow:hidden;}
+.alloc-status-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--b50);border-bottom:1px solid var(--b100);font-size:13px;
+}
+.alloc-status-bar.err{background:var(--err50);border-bottom-color:#f5c6c3;}
+.alloc-status-label{color:var(--b600);font-weight:500;}
+.alloc-status-bar.err .alloc-status-label{color:var(--err);}
+.alloc-status-pct{color:var(--b600);font-weight:600;font-family:var(--mono);}
+.alloc-status-bar.err .alloc-status-pct{color:var(--err);}
+
+.alloc-tbl{width:100%;border-collapse:collapse;background:var(--surface);}
+.alloc-tbl thead th{
+  padding:10px 16px;font-size:12px;font-weight:500;
+  color:var(--g500);text-align:left;background:var(--g50);
+  border-bottom:1px solid var(--g200);
+}
+.alloc-tbl tbody tr{border-bottom:1px solid var(--g100);transition:background .1s;}
+.alloc-tbl tbody tr:last-child{border-bottom:none;}
+.alloc-tbl tbody tr:hover{background:var(--g50);}
+.alloc-tbl td{padding:12px 16px;vertical-align:middle;}
+.alloc-asset{display:flex;align-items:center;gap:12px;}
+.a-logo{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;font-family:var(--mono);
+}
+.a-ticker{font-size:13px;font-weight:600;color:var(--g900);font-family:var(--mono);}
+.a-name{font-size:12px;color:var(--g500);}
+.alloc-weight-cell{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
+.w-static{font-size:13px;font-weight:600;color:var(--g900);font-family:var(--mono);}
+.w-input{
+  width:80px;padding:6px 10px;border-radius:var(--rs);border:1px solid rgba(0,0,0,.09);
+  font-size:13px;font-weight:600;color:var(--g900);font-family:var(--mono);
+  text-align:right;outline:none;transition:border-color .12s;background:var(--surface);
+}
+.w-input:focus{border-color:var(--b600);box-shadow:0 0 0 2px var(--b50);}
+.del-btn{
+  width:30px;height:30px;border-radius:var(--rs);border:1px solid rgba(0,0,0,.09);
+  background:var(--surface);color:var(--g400);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;flex-shrink:0;
+}
+.del-btn:hover{background:var(--err50);color:var(--err);border-color:#f5c6c3;}
+.del-btn svg{width:13px;height:13px;stroke:currentColor;}
+.alloc-empty{padding:var(--s8);text-align:center;font-size:13px;color:var(--g400);font-style:italic;}
+
+/* Rules */
+.rule-card{
+  background:var(--surface);border:1px solid rgba(0,0,0,.1);border-radius:var(--rxl);
+  overflow:hidden;box-shadow:0 2px 12px rgba(10,13,18,.03);transition:border-color .15s;
+}
+.rule-card.on{border-color:var(--b100);}
+.rule-hd{display:flex;align-items:center;gap:16px;padding:20px;}
+.rule-info{flex:1;}
+.rule-name{font-size:14px;font-weight:600;color:var(--g900);}
+.rule-desc{font-size:13px;color:var(--g500);margin-top:4px;line-height:1.45;}
+.toggle{
+  width:40px;height:22px;border-radius:100px;background:var(--g300);
+  position:relative;cursor:pointer;transition:background .15s;flex-shrink:0;
+}
+.toggle.on{background:var(--b600);}
+.toggle-k{
+  position:absolute;top:3px;left:3px;width:16px;height:16px;
+  border-radius:50%;background:#fff;transition:transform .15s;
+  box-shadow:0 1px 3px rgba(0,0,0,.15);
+}
+.toggle.on .toggle-k{transform:translateX(18px);}
+.rule-divider{height:1px;background:var(--g200);}
+.rule-body{padding:16px 20px 20px;display:flex;align-items:center;gap:10px;}
+.r-unit{font-size:14px;color:var(--g900);}
+.r-input{
+  padding:8px 12px;border:1px solid var(--g200);border-radius:var(--rs);
+  font-size:14px;font-weight:500;color:var(--g900);font-family:var(--mono);
+  width:64px;outline:none;background:var(--surface);transition:border-color .12s;text-align:center;
+}
+.r-input:focus{border-color:var(--b600);}
+.r-select{
+  padding:8px 12px;border:1px solid var(--g200);border-radius:var(--rs);
+  font-size:14px;color:var(--g900);font-family:var(--font);outline:none;
+  background:var(--surface);cursor:pointer;transition:border-color .12s;
+}
+.r-select:focus{border-color:var(--b600);}
+/* Slider */
+.rule-slider-wrap{display:flex;align-items:center;gap:12px;flex:1;}
+.rule-slider{
+  flex:1;-webkit-appearance:none;appearance:none;
+  height:4px;border-radius:2px;outline:none;cursor:pointer;
+  background:linear-gradient(to right,var(--b600) 0%,var(--b600) 15%,var(--g200) 15%,var(--g200) 100%);
+}
+.rule-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#fff;border:2px solid var(--b600);
+  box-shadow:0 1px 4px rgba(0,0,0,.15);cursor:pointer;
+}
+.rule-slider::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;border:2px solid var(--b600);
+  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);cursor:pointer;
+}
+.rule-slider-val{font-size:14px;font-weight:600;color:var(--g900);font-family:var(--mono);min-width:40px;text-align:right;}
+
+/* ─── BACKTEST TAB ─── */
+.bt-config{
+  background:var(--surface);border:1px solid rgba(0,0,0,.09);border-radius:var(--rxl);padding:var(--s5) var(--s6);
+}
+.bt-config-row{display:flex;align-items:flex-end;gap:var(--s4);}
+.bt-fld{display:flex;flex-direction:column;gap:var(--s1);}
+.bt-label{font-size:12px;font-weight:500;color:var(--g600);display:flex;align-items:center;gap:6px;}
+.bt-label svg{width:13px;height:13px;stroke:var(--g400);}
+.bt-input{
+  padding:9px var(--s3);border:1px solid var(--g200);border-radius:var(--rm);
+  font-size:13px;color:var(--g900);font-family:var(--font);outline:none;
+  background:var(--surface);transition:border-color .12s;
+}
+.bt-input:focus{border-color:var(--b600);box-shadow:0 0 0 3px var(--b50);}
+.bt-spacer{flex:1;}
+.btn-run{
+  padding:9px var(--s5);border-radius:var(--rm);border:none;
+  background:var(--b600);color:#fff;font-size:13px;font-weight:600;
+  cursor:pointer;font-family:var(--font);transition:background .12s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-run:hover{background:var(--b700);}
+.btn-run svg{width:13px;height:13px;stroke:#fff;}
+
+/* Empty state */
+.bt-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:var(--s3);padding:80px var(--s6);text-align:center;
+}
+.bt-empty-icon{
+  width:48px;height:48px;border-radius:var(--rxl);background:var(--g100);
+  display:flex;align-items:center;justify-content:center;
+}
+.bt-empty-icon svg{width:22px;height:22px;stroke:var(--g400);}
+.bt-empty-title{font-size:14px;font-weight:600;color:var(--g700);}
+.bt-empty-sub{font-size:13px;color:var(--g400);max-width:280px;}
+
+/* Results */
+.bt-results{display:none;flex-direction:column;gap:0;}
+.bt-results.show{display:flex;}
+
+/* Chart + Score row */
+.bt-main-row{
+  display:flex;flex-direction:row;gap:0;border-bottom:1px solid var(--g200);
+}
+.bt-chart-col{
+  flex:1;padding:var(--s6);border-right:1px solid var(--g200);
+}
+.bt-chart-title{font-size:14px;font-weight:600;color:var(--g900);margin-bottom:var(--s4);}
+.bt-metrics-inline{display:flex;align-items:flex-start;gap:var(--s8);margin-bottom:var(--s5);}
+.bt-metric-blk{display:flex;flex-direction:column;gap:3px;}
+.bt-metric-blk-label{font-size:11px;color:var(--g500);}
+.bt-metric-blk-val{font-size:22px;font-weight:700;color:var(--b600);letter-spacing:-.4px;font-family:var(--mono);}
+.bt-metric-blk-val.neg{color:var(--err);}
+.bt-metric-blk-bench{font-size:12px;color:var(--g500);}
+.bt-legend-row{display:flex;align-items:center;gap:var(--s4);margin-left:auto;}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--g600);}
+.badge-up{
+  display:inline-flex;align-items:center;gap:2px;padding:1px 6px;
+  border-radius:100px;background:var(--ok50);color:var(--ok700);
+  font-size:11px;font-weight:600;font-family:var(--mono);
+}
+.badge-dn{
+  display:inline-flex;align-items:center;gap:2px;padding:1px 6px;
+  border-radius:100px;background:var(--err50);color:var(--err);
+  font-size:11px;font-weight:600;font-family:var(--mono);
+}
+.time-tabs{display:flex;gap:2px;margin-top:var(--s4);}
+.time-tab{
+  padding:4px 10px;font-size:12px;font-weight:500;color:var(--g500);
+  cursor:pointer;border:none;background:transparent;border-radius:var(--rs);
+  font-family:var(--font);transition:all .1s;
+}
+.time-tab:hover{background:var(--g100);color:var(--g700);}
+.time-tab.active{background:var(--g100);color:var(--g900);}
+
+/* Score panel */
+.bt-score-col{
+  width:320px;flex-shrink:0;padding:var(--s6);display:flex;flex-direction:column;gap:var(--s5);
+}
+.score-header{display:flex;align-items:center;justify-content:space-between;}
+.score-title{font-size:13px;font-weight:600;color:var(--g900);}
+.score-val{font-size:20px;font-weight:700;color:var(--warn);font-family:var(--mono);}
+.score-bar-track{height:6px;background:var(--g200);border-radius:3px;overflow:hidden;margin-top:var(--s2);}
+.score-bar-fill{
+  height:6px;border-radius:3px;
+  background:linear-gradient(90deg,#C9287A,#D94A4A,#E06A2C,var(--g200));
+}
+.score-divider{height:1px;background:var(--g100);}
+.score-group{display:flex;flex-direction:column;gap:var(--s3);}
+.score-group-hd{display:flex;align-items:center;justify-content:space-between;}
+.score-group-name{font-size:13px;font-weight:600;color:var(--g900);display:flex;align-items:center;gap:5px;}
+.score-group-name .help-ic{color:var(--g400);cursor:default;}
+.score-group-name .help-ic svg{width:13px;height:13px;stroke:currentColor;}
+.score-group-val{font-size:13px;font-weight:600;color:var(--g700);font-family:var(--mono);}
+.score-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;}
+.score-row-label{color:var(--g500);}
+.score-row-val{color:var(--g900);font-family:var(--mono);font-weight:500;}
+.score-row-val.pos{color:var(--ok700);}
+.score-row-val.neg{color:var(--err);}
+.score-calc-link{font-size:12px;color:var(--b600);display:flex;align-items:center;gap:4px;cursor:pointer;text-decoration:none;margin-top:var(--s2);}
+.score-calc-link svg{width:12px;height:12px;stroke:currentColor;}
+
+/* Holdings table */
+.holdings-section{padding:var(--s6);display:flex;flex-direction:column;gap:var(--s4);border-top:1px solid var(--g200);}
+.holdings-hd{display:flex;align-items:baseline;justify-content:space-between;}
+.holdings-title{font-size:16px;font-weight:700;color:var(--g900);}
+.holdings-pos{font-size:12px;color:var(--g500);display:flex;align-items:center;gap:4px;margin-top:3px;}
+.holdings-pos svg{width:12px;height:12px;stroke:var(--g400);}
+.btn-show-more{
+  font-size:13px;font-weight:500;color:var(--g700);background:none;border:none;cursor:pointer;
+  font-family:var(--font);display:flex;align-items:center;gap:4px;
+}
+.btn-show-more svg{width:12px;height:12px;stroke:currentColor;}
+.holdings-tbl{width:100%;border-collapse:collapse;}
+.holdings-tbl thead th{
+  padding:10px var(--s4);font-size:12px;font-weight:500;color:var(--g500);
+  text-align:left;border-bottom:1px solid var(--g200);
+  white-space:nowrap;
+}
+.holdings-tbl thead th.sortable{cursor:pointer;user-select:none;}
+.holdings-tbl thead th.sortable:hover{color:var(--g900);}
+.th-sort{display:inline-flex;align-items:center;gap:3px;}
+.th-sort svg{width:11px;height:11px;stroke:currentColor;opacity:.5;}
+.holdings-tbl thead th.r{text-align:right;}
+.holdings-tbl tbody tr{border-bottom:1px solid var(--g100);transition:background .1s;}
+.holdings-tbl tbody tr:last-child{border-bottom:none;}
+.holdings-tbl tbody tr:hover{background:var(--g50);}
+.holdings-tbl td{padding:14px var(--s4);vertical-align:middle;font-size:13px;}
+.h-asset{display:flex;align-items:center;gap:var(--s3);}
+.h-logo{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:#fff;font-family:var(--mono);
+}
+.h-tick{font-weight:700;color:var(--g900);font-family:var(--mono);font-size:13px;}
+.h-name{font-size:13px;color:var(--g600);}
+.h-industry{color:var(--g600);font-size:13px;}
+.h-price{font-family:var(--mono);color:var(--g700);}
+.h-change{font-family:var(--mono);font-weight:500;text-align:right;}
+.h-change.pos{color:var(--ok700);}
+.h-change.neg{color:var(--err);}
+.h-weight{font-family:var(--mono);color:var(--g700);text-align:right;}
+.holdings-show-more-row td{text-align:center;padding:var(--s4);}
+
+/* About */
+.about-section{padding:var(--s6);border-top:1px solid var(--g200);}
+.about-title{font-size:16px;font-weight:700;color:var(--g900);margin-bottom:var(--s5);}
+.about-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+}
+.about-row{display:contents;}
+.about-cell{
+  padding:var(--s3) 0;border-bottom:1px solid var(--g100);
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+  grid-column:span 1;
+  padding-right:var(--s6);
+}
+.about-cell:nth-child(3n){padding-right:0;}
+.about-cell-label{font-size:13px;color:var(--g500);display:flex;align-items:center;gap:4px;}
+.about-cell-label .help-ic{color:var(--g300);display:inline-flex;}
+.about-cell-label .help-ic svg{width:13px;height:13px;stroke:currentColor;}
+.about-cell-val{font-size:13px;font-weight:600;color:var(--g900);}
+.disclaimer{
+  font-size:12px;color:var(--g400);line-height:1.6;
+  padding:var(--s5) var(--s6);border-top:1px solid var(--g100);
+}
+.disclaimer a{color:var(--b600);text-decoration:none;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1200px){.sb-wrap{padding:24px 24px;}.sb-content{gap:24px;}.fund-panel{width:280px;}}
+@media(max-width:900px){.sb-wrap{padding:20px 16px;gap:24px;}.sb-content{flex-direction:column;}.fund-panel{width:100%;}.asset-list{max-height:260px;}.sb-strat-name{font-size:20px;}.sb-tabs{gap:8px;}.sb-tab{font-size:14px;height:38px;padding:0 10px;}.btn-save,.btn-deploy{font-size:14px;padding:8px 12px;}}
+@media(max-width:600px){.sb-wrap{padding:16px 12px;gap:16px;}.sb-metabar{flex-direction:column;gap:12px;}.sb-tabs{width:100%;}}
+
+/* Loading overlay */
+.loading{
+  position:fixed;inset:0;background:rgba(10,13,18,.5);
+  backdrop-filter:blur(3px);z-index:400;
+  display:none;align-items:center;justify-content:center;
+}
+.loading.show{display:flex;}
+.loading-card{
+  background:var(--surface);border-radius:var(--r2xl);padding:var(--s8);
+  display:flex;flex-direction:column;align-items:center;gap:var(--s4);
+  box-shadow:var(--shd-lg);
+}
+.spinner{
+  width:36px;height:36px;border-radius:50%;
+  border:3px solid var(--g200);border-top-color:var(--b600);
+  animation:spin .65s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-title{font-size:14px;font-weight:600;color:var(--g900);}
+.loading-sub{font-size:12px;color:var(--g500);}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ CHOOSE A BUILDER MODAL ═══════════════ -->
+<div class="modal-overlay" id="choose-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <div class="modal-title">Choose a builder</div>
+        <div class="modal-sub">Select how you want to create your strategy</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-cards">
+      <div class="builder-card selected" onclick="selectBuilder(this,'ETF Builder','Our simplest and most intuitive builder for creating basic strategies & portfolios with just a few clicks.')">
+        <div class="builder-card-radio"></div>
+        <div class="builder-card-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </div>
+        <div>
+          <div class="builder-card-name">ETF Builder</div>
+          <div class="builder-card-badge badge-beginner">Beginner</div>
+        </div>
+        <div class="builder-card-desc">Select and weight ETFs visually. No programming required.</div>
+      </div>
+      <div class="builder-card" onclick="selectBuilder(this,'No-Code Builder','Build data-driven investment strategies without writing a single line of code, using an easy no-code interface.')">
+        <div class="builder-card-radio"></div>
+        <div class="builder-card-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2v-4M9 21H5a2 2 0 01-2-2v-4m0 0h18"/></svg>
+        </div>
+        <div>
+          <div class="builder-card-name">No-Code Builder</div>
+          <div class="builder-card-badge badge-intermediate">Intermediate</div>
+        </div>
+        <div class="builder-card-desc">Select and weight ETFs visually. No programming required.</div>
+      </div>
+      <div class="builder-card" onclick="selectBuilder(this,'Code Builder','Write strategy logic directly in Python with our SDK.')">
+        <div class="builder-card-radio"></div>
+        <div class="builder-card-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        </div>
+        <div>
+          <div class="builder-card-name">Code Builder</div>
+          <div class="builder-card-badge badge-advanced">Advanced</div>
+        </div>
+        <div class="builder-card-desc">Write strategy logic directly in Python with our SDK.</div>
+      </div>
+      <div class="builder-card" onclick="selectBuilder(this,'Promptfolio','Turn plain English ideas into automated investment strategies with AI — no coding required.')">
+        <div class="builder-card-radio"></div>
+        <div class="builder-card-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        </div>
+        <div>
+          <div class="builder-card-name">Promptfolio</div>
+          <div class="builder-card-badge badge-ai">Surmount AI</div>
+        </div>
+        <div class="builder-card-desc">Write strategy logic directly in Python with our SDK.</div>
+      </div>
+    </div>
+    <div class="modal-desc-bar" id="modal-desc">
+      Our simplest and most intuitive builder for creating basic strategies & portfolios with just a few clicks.
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-next" onclick="closeModal()">
+        Next
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN PAGE ═══════════════ -->
+<div class="page">
+<div class="sb-wrap">
+
+  <!-- TOP BAR -->
+  <div class="sb-topbar">
+    <button class="sb-close" onclick="document.getElementById('choose-modal').classList.remove('hidden')">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <div class="sb-topbar-actions">
+      <button class="btn-save">Save</button>
+      <button class="btn-deploy">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Deploy
+      </button>
+    </div>
+  </div>
+
+  <!-- META BAR -->
+  <div class="sb-metabar">
+    <div class="sb-strat-id">
+      <div class="sb-strat-name-row">
+        <input class="sb-strat-name" id="strat-name" type="text" value="Strategy name">
+        <button class="sb-strat-edit"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></button>
+      </div>
+      <div class="sb-strat-desc">
+        A brief description of this strategy
+        <button class="sb-strat-desc-edit"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></button>
+      </div>
+    </div>
+    <div class="sb-tabs">
+      <button class="sb-tab active" onclick="switchTab('builder',this)">Strategy builder</button>
+      <button class="sb-tab" onclick="switchTab('backtest',this)">Backtest</button>
+    </div>
+  </div>
+
+  <!-- ── STRATEGY BUILDER TAB ── -->
+  <div class="tab-panel active" id="tab-builder">
+    <div class="sb-content">
+
+      <!-- Left: Add assets card -->
+      <div class="fund-panel">
+        <div class="fund-panel-title">Add assets</div>
+        <div class="asset-search-bar">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search" oninput="filterAssets(this.value)">
+        </div>
+        <div class="asset-list" id="asset-list"></div>
+      </div>
+
+      <!-- Right: Config -->
+      <div class="sb-right">
+
+        <!-- Allocation -->
+        <div class="sb-section">
+          <div class="sb-section-title">Assets allocation</div>
+          <div class="method-tabs">
+            <button class="method-tab active" onclick="setMethod('equal',this)">
+              <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" d="M4 12h16M4 8h16M4 16h16"/></svg>Equal
+            </button>
+            <button class="method-tab" onclick="setMethod('suggest',this)">
+              <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>Suggest
+            </button>
+            <button class="method-tab" onclick="setMethod('custom',this)">
+              <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>Custom
+            </button>
+          </div>
+          <div class="alloc-card">
+            <div class="alloc-status-bar" id="alloc-bar">
+              <span class="alloc-status-label" id="alloc-label">Total allocation</span>
+              <span class="alloc-status-pct" id="alloc-pct">100%</span>
+            </div>
+            <table class="alloc-tbl">
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th style="width:240px;">Weight</th>
+                </tr>
+              </thead>
+              <tbody id="alloc-tbody"></tbody>
+            </table>
+            <div class="alloc-empty" id="alloc-empty" style="display:none;">Select assets from the left panel to add them here.</div>
+          </div>
+        </div>
+
+        <!-- Rules -->
+        <div class="sb-section">
+          <div class="sb-section-title">Custom rules</div>
+
+          <div class="rule-card on" id="rc-rebalance">
+            <div class="rule-hd">
+              <div class="rule-info">
+                <div class="rule-name">Auto rebalance</div>
+                <div class="rule-desc">Automatic adjustment of your portfolio to maintain target asset allocation.</div>
+              </div>
+              <div class="toggle on" id="tog-r" onclick="toggleRule('r')"><div class="toggle-k"></div></div>
+            </div>
+            <div class="rule-divider" id="div-r"></div>
+            <div class="rule-body" id="body-r">
+              <span class="r-unit">Every</span>
+              <input class="r-input" type="number" value="30">
+              <select class="r-select"><option>Days</option><option>Weeks</option><option>Months</option></select>
+            </div>
+          </div>
+
+          <div class="rule-card on" id="rc-stoploss">
+            <div class="rule-hd">
+              <div class="rule-info">
+                <div class="rule-name">Stop loss</div>
+                <div class="rule-desc">If your portfolio falls by this percentage from its peak, exposure may be reduced.</div>
+              </div>
+              <div class="toggle on" id="tog-sl" onclick="toggleRule('sl')"><div class="toggle-k"></div></div>
+            </div>
+            <div class="rule-divider" id="div-sl"></div>
+            <div class="rule-body" id="body-sl">
+              <div class="rule-slider-wrap">
+                <input class="rule-slider" type="range" id="sl-slider" value="15" min="0" max="100" oninput="updSlider('sl',this.value)">
+                <span class="rule-slider-val" id="sl-val">15%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rule-card on" id="rc-takeprofit">
+            <div class="rule-hd">
+              <div class="rule-info">
+                <div class="rule-name">Take profit</div>
+                <div class="rule-desc">When gains reach this percentage, profits may be partially realized.</div>
+              </div>
+              <div class="toggle on" id="tog-tp" onclick="toggleRule('tp')"><div class="toggle-k"></div></div>
+            </div>
+            <div class="rule-divider" id="div-tp"></div>
+            <div class="rule-body" id="body-tp">
+              <div class="rule-slider-wrap">
+                <input class="rule-slider" type="range" id="tp-slider" value="50" min="0" max="100" oninput="updSlider('tp',this.value)">
+                <span class="rule-slider-val" id="tp-val">50%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BACKTEST TAB ── -->
+  <div class="tab-panel" id="tab-backtest">
+
+    <!-- Config -->
+    <div class="bt-config">
+      <div class="bt-config-row">
+        <div class="bt-fld">
+          <div class="bt-label">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Period from – to
+          </div>
+          <input class="bt-input" type="text" value="Jan 1, 2020 – Dec 31, 2024" style="width:260px;">
+        </div>
+        <div class="bt-fld">
+          <div class="bt-label">Simulated investment amount</div>
+          <input class="bt-input" type="text" value="$100,000.00" style="width:180px;">
+        </div>
+        <div class="bt-fld">
+          <div class="bt-label">Slippage (bps)</div>
+          <input class="bt-input" type="number" value="2" style="width:90px;">
+        </div>
+        <div class="bt-spacer"></div>
+        <button class="btn-run" onclick="runBacktest()">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3l14 9-14 9V3z"/></svg>
+          Run Backtest
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty -->
+    <div class="bt-empty" id="bt-empty">
+      <div class="bt-empty-icon"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.5l5-5 4 4 5-6 4 4"/></svg></div>
+      <div class="bt-empty-title">No backtest run yet</div>
+      <div class="bt-empty-sub">Configure the parameters above and click Run Backtest to simulate historical performance.</div>
+    </div>
+
+    <!-- Results -->
+    <div class="bt-results" id="bt-results">
+
+      <!-- Chart + Score row -->
+      <div class="bt-main-row">
+        <div class="bt-chart-col">
+          <div class="bt-chart-title">Historical return &amp; drawdown</div>
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s4);">
+            <div class="bt-metrics-inline">
+              <div class="bt-metric-blk">
+                <div class="bt-metric-blk-label">Historical returns</div>
+                <div class="bt-metric-blk-val neg">-33.63%</div>
+                <div class="bt-metric-blk-bench">65.69% S&amp;P 500</div>
+              </div>
+              <div class="bt-metric-blk">
+                <div class="bt-metric-blk-label">Max drawdown</div>
+                <div class="bt-metric-blk-val neg">-52.00%</div>
+                <div class="bt-metric-blk-bench">-0.00% S&amp;P 500</div>
+              </div>
+            </div>
+            <div class="bt-legend-row">
+              <div class="leg-item"><div class="leg-dot" style="background:var(--b600);"></div>This asset</div>
+              <div class="leg-item"><div class="leg-dot" style="background:var(--g400);"></div>S&amp;P 500</div>
+            </div>
+          </div>
+          <!-- Performance chart -->
+          <svg viewBox="0 0 900 200" width="100%" style="display:block;overflow:visible;">
+            <defs>
+              <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#406AD0" stop-opacity=".18"/>
+                <stop offset="100%" stop-color="#406AD0" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <line x1="40" y1="8" x2="40" y2="152" stroke="#E9EAEB" stroke-width="1"/>
+            <line x1="40" y1="152" x2="890" y2="152" stroke="#E9EAEB" stroke-width="1"/>
+            <line x1="40" y1="115" x2="890" y2="115" stroke="#E9EAEB" stroke-width=".5" stroke-dasharray="4,4"/>
+            <line x1="40" y1="78" x2="890" y2="78" stroke="#E9EAEB" stroke-width=".5" stroke-dasharray="4,4"/>
+            <line x1="40" y1="41" x2="890" y2="41" stroke="#E9EAEB" stroke-width=".5" stroke-dasharray="4,4"/>
+            <text x="34" y="156" text-anchor="end" font-size="10" fill="#A4A7AE" font-family="Geist Mono">$0</text>
+            <text x="34" y="119" text-anchor="end" font-size="10" fill="#A4A7AE" font-family="Geist Mono">$400</text>
+            <text x="34" y="82" text-anchor="end" font-size="10" fill="#A4A7AE" font-family="Geist Mono">$800</text>
+            <text x="34" y="45" text-anchor="end" font-size="10" fill="#A4A7AE" font-family="Geist Mono">$1K</text>
+            <path d="M50,148 L130,138 L210,124 L290,130 L370,118 L450,104 L530,92 L610,80 L690,66 L770,55 L850,44 L880,38 L880,152 L50,152 Z" fill="url(#sg)"/>
+            <path d="M50,148 L130,138 L210,124 L290,130 L370,118 L450,104 L530,92 L610,80 L690,66 L770,55 L850,44 L880,38" fill="none" stroke="#406AD0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M50,148 L130,143 L210,136 L290,138 L370,130 L450,122 L530,116 L610,110 L690,103 L770,98 L850,93 L880,91" fill="none" stroke="#A4A7AE" stroke-width="1.5" stroke-dasharray="6,4" stroke-linecap="round"/>
+            <text x="50" y="170" font-size="10" fill="#A4A7AE" text-anchor="middle">Jan 20</text>
+            <text x="220" y="170" font-size="10" fill="#A4A7AE" text-anchor="middle">Jan 21</text>
+            <text x="390" y="170" font-size="10" fill="#A4A7AE" text-anchor="middle">Jan 22</text>
+            <text x="560" y="170" font-size="10" fill="#A4A7AE" text-anchor="middle">Jan 23</text>
+            <text x="730" y="170" font-size="10" fill="#A4A7AE" text-anchor="middle">Jan 24</text>
+            <text x="880" y="170" font-size="10" fill="#A4A7AE" text-anchor="middle">Dec 24</text>
+          </svg>
+          <!-- Drawdown bars -->
+          <svg viewBox="0 0 900 50" width="100%" style="display:block;margin-top:2px;overflow:visible;">
+            <text x="34" y="14" text-anchor="end" font-size="9" fill="#A4A7AE" font-family="Geist Mono">0%</text>
+            <text x="34" y="44" text-anchor="end" font-size="9" fill="#A4A7AE" font-family="Geist Mono">-30%</text>
+            <line x1="40" y1="8" x2="890" y2="8" stroke="#E9EAEB" stroke-width=".5" stroke-dasharray="4,4"/>
+            <line x1="40" y1="40" x2="890" y2="40" stroke="#E9EAEB" stroke-width=".5" stroke-dasharray="4,4"/>
+            <rect x="50" y="8" width="6" height="4" fill="#406AD0" opacity=".4"/>
+            <rect x="60" y="8" width="6" height="8" fill="#406AD0" opacity=".4"/>
+            <rect x="70" y="8" width="6" height="5" fill="#406AD0" opacity=".4"/>
+            <rect x="100" y="8" width="6" height="18" fill="#406AD0" opacity=".5"/>
+            <rect x="110" y="8" width="6" height="24" fill="#406AD0" opacity=".5"/>
+            <rect x="120" y="8" width="6" height="30" fill="#406AD0" opacity=".6"/>
+            <rect x="130" y="8" width="6" height="22" fill="#406AD0" opacity=".5"/>
+            <rect x="140" y="8" width="6" height="12" fill="#406AD0" opacity=".4"/>
+            <rect x="280" y="8" width="6" height="14" fill="#406AD0" opacity=".4"/>
+            <rect x="290" y="8" width="6" height="20" fill="#406AD0" opacity=".5"/>
+            <rect x="300" y="8" width="6" height="26" fill="#406AD0" opacity=".55"/>
+            <rect x="310" y="8" width="6" height="30" fill="#406AD0" opacity=".6"/>
+            <rect x="320" y="8" width="6" height="28" fill="#406AD0" opacity=".55"/>
+            <rect x="330" y="8" width="6" height="18" fill="#406AD0" opacity=".5"/>
+            <rect x="340" y="8" width="6" height="8" fill="#406AD0" opacity=".4"/>
+            <rect x="550" y="8" width="6" height="6" fill="#406AD0" opacity=".35"/>
+            <rect x="560" y="8" width="6" height="10" fill="#406AD0" opacity=".4"/>
+          </svg>
+          <div class="time-tabs">
+            <button class="time-tab" onclick="setTimePeriod(this)">1Y</button>
+            <button class="time-tab" onclick="setTimePeriod(this)">5Y</button>
+            <button class="time-tab active" onclick="setTimePeriod(this)">10Y</button>
+          </div>
+        </div>
+
+        <!-- Asset score panel -->
+        <div class="bt-score-col">
+          <div>
+            <div class="score-header">
+              <div class="score-title">Asset score</div>
+              <div class="score-val">0.46x</div>
+            </div>
+            <div class="score-bar-track" style="margin-top:var(--s2);">
+              <div class="score-bar-fill" style="width:46%;"></div>
+            </div>
+          </div>
+          <div class="score-divider"></div>
+          <div class="score-group">
+            <div class="score-group-hd">
+              <div class="score-group-name">Returns <span class="help-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 11v5"/></svg></span></div>
+              <div class="score-group-val">0.77x</div>
+            </div>
+            <div class="score-row"><span class="score-row-label">Total returns</span><span class="score-row-val pos">163.30%</span></div>
+            <div class="score-row"><span class="score-row-label">CAGR</span><span class="score-row-val">10.20%</span></div>
+            <div class="score-row"><span class="score-row-label">Average annual return</span><span class="score-row-val">9.90%</span></div>
+          </div>
+          <div class="score-divider"></div>
+          <div class="score-group">
+            <div class="score-group-hd">
+              <div class="score-group-name">Stability <span class="help-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 11v5"/></svg></span></div>
+              <div class="score-group-val">0.21x</div>
+            </div>
+            <div class="score-row"><span class="score-row-label">Max drawdown</span><span class="score-row-val neg">-84.00%</span></div>
+            <div class="score-row"><span class="score-row-label">Avg. drawdown</span><span class="score-row-val neg">-34.40%</span></div>
+            <div class="score-row"><span class="score-row-label">Avg. drawdown duration</span><span class="score-row-val">22.4 days</span></div>
+          </div>
+          <div class="score-divider"></div>
+          <div class="score-group">
+            <div class="score-group-hd">
+              <div class="score-group-name">Diversification <span class="help-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 11v5"/></svg></span></div>
+              <div class="score-group-val">0.34x</div>
+            </div>
+            <div class="score-row"><span class="score-row-label">Positions</span><span class="score-row-val">10</span></div>
+            <div class="score-row"><span class="score-row-label">Sectors</span><span class="score-row-val">15</span></div>
+            <div class="score-row"><span class="score-row-label">Highest concentration</span><span class="score-row-val">10.00% (XPRO)</span></div>
+          </div>
+          <a class="score-calc-link" href="#">How this is calculated <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="about-section">
+        <div class="about-title">About</div>
+        <div class="about-grid">
+          <div class="about-cell">
+            <div class="about-cell-label">Positions <span class="help-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 11v5"/></svg></span></div>
+            <div class="about-cell-val">10</div>
+          </div>
+          <div class="about-cell">
+            <div class="about-cell-label">Market Cap <span class="help-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 11v5"/></svg></span></div>
+            <div class="about-cell-val">$13B</div>
+          </div>
+          <div class="about-cell" style="padding-right:0;">
+            <div class="about-cell-label">Debt/Equity <span class="help-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 11v5"/></svg></span></div>
+            <div class="about-cell-val">883.05x</div>
+          </div>
+          <div class="about-cell">
+            <div class="about-cell-label">Price / earnings ratio <span class="help-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 11v5"/></svg></span></div>
+            <div class="about-cell-val">10.44x</div>
+          </div>
+          <div class="about-cell">
+            <div class="about-cell-label">Dividend / yield <span class="help-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 11v5"/></svg></span></div>
+            <div class="about-cell-val">$0.49 (1.19%)</div>
+          </div>
+          <div class="about-cell" style="padding-right:0;">
+            <div class="about-cell-label">Avg. volatility <span class="help-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 11v5"/></svg></span></div>
+            <div class="about-cell-val">1.20x</div>
+          </div>
+          <div class="about-cell" style="border-bottom:none;">
+            <div class="about-cell-label">Mgmt fee <span class="help-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M12 11v5"/></svg></span></div>
+            <div class="about-cell-val">0.49% / year</div>
+          </div>
+          <div class="about-cell" style="border-bottom:none;"></div>
+          <div class="about-cell" style="border-bottom:none;padding-right:0;"></div>
+        </div>
+      </div>
+
+      <!-- Allocation table -->
+      <div class="holdings-section">
+        <div class="holdings-hd">
+          <div class="holdings-title">Allocation #1</div>
+        </div>
+        <div style="display:flex;align-items:center;margin-bottom:var(--s3);">
+          <div class="holdings-pos">Positions <span id="holdings-count" style="font-weight:600;color:var(--g700);">10</span> <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg></div>
+        </div>
+        <table class="holdings-tbl">
+          <thead>
+            <tr>
+              <th style="width:180px;"></th>
+              <th class="sortable"><span class="th-sort">Industry <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></span></th>
+              <th class="sortable r"><span class="th-sort">Price <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg></span></th>
+              <th class="sortable r"><span class="th-sort">1Y change <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></span></th>
+              <th class="sortable r"><span class="th-sort">Weight <svg fill="none" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></span></th>
+            </tr>
+          </thead>
+          <tbody id="holdings-tbody"></tbody>
+          <tfoot>
+            <tr class="holdings-show-more-row">
+              <td colspan="5"><button class="btn-show-more">Show more <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="disclaimer">
+        This Generated Asset was built by you through our tool, and is not an investment recommendation or advice.
+        <a href="#">Learn more</a> about how Generated Assets calculate historical returns.
+      </div>
+
+    </div><!-- /bt-results -->
+  </div><!-- /tab-backtest -->
+
+</div><!-- /sb-wrap -->
+</div><!-- /page -->
+
+<!-- Loading overlay -->
+<div class="loading" id="loading">
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <div class="loading-title">Running Backtest…</div>
+    <div class="loading-sub">Simulating 2020–2024 · Please wait</div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const ASSETS = [
+  {t:'NFLX',n:'Netflix Inc.',ind:'Entertainment',price:'$642.80',ret:'+28.4%',pos:true,c:'#E50914'},
+  {t:'AAPL',n:'Apple Inc.',ind:'Consumer Electronics',price:'$189.30',ret:'+15.2%',pos:true,c:'#555'},
+  {t:'AMZN',n:'Amazon.com Inc.',ind:'E-Commerce',price:'$178.25',ret:'+22.8%',pos:true,c:'#FF9900'},
+  {t:'GOOGL',n:'Alphabet Inc.',ind:'Internet Services',price:'$141.80',ret:'+18.1%',pos:true,c:'#4285F4'},
+  {t:'MSFT',n:'Microsoft Corp.',ind:'Cloud Software',price:'$374.50',ret:'+12.9%',pos:true,c:'#00A4EF'},
+  {t:'TSLA',n:'Tesla Inc.',ind:'Electric Vehicles',price:'$248.50',ret:'-6.3%',pos:false,c:'#CC0000'},
+  {t:'META',n:'Meta Platforms',ind:'Social Media',price:'$502.30',ret:'+31.7%',pos:true,c:'#0866FF'},
+  {t:'NVDA',n:'NVIDIA Corporation',ind:'Semiconductors',price:'$875.40',ret:'+44.2%',pos:true,c:'#76B900'},
+  {t:'DIS',n:'Walt Disney Co.',ind:'Entertainment',price:'$111.20',ret:'-4.8%',pos:false,c:'#1E3A5F'},
+  {t:'PYPL',n:'PayPal Holdings',ind:'Fintech',price:'$62.40',ret:'-11.2%',pos:false,c:'#003087'},
+  {t:'SPY',n:'SPDR S&P 500 ETF',ind:'Index ETF',price:'$492.30',ret:'+12.4%',pos:true,c:'#406AD0'},
+  {t:'QQQ',n:'Invesco NASDAQ 100',ind:'Index ETF',price:'$428.70',ret:'+18.6%',pos:true,c:'#5B6DC8'},
+];
+const AI_W = {NFLX:20,AAPL:20,AMZN:15,GOOGL:15,MSFT:15,TSLA:5,META:10,NVDA:10,DIS:3,PYPL:2,SPY:25,QQQ:20};
+
+let sel = ['NFLX','AMZN','TSLA'];
+let method = 'equal';
+let customW = {};
+const rules = {r:true,sl:true,tp:true};
+
+// ── MODAL ──
+function selectBuilder(card, name, desc){
+  document.querySelectorAll('.builder-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  document.getElementById('modal-desc').textContent = desc;
+}
+function closeModal(){
+  document.getElementById('choose-modal').classList.add('hidden');
+}
+
+// ── INIT ──
+renderAssets();
+renderTable();
+renderHoldings();
+
+function renderAssets(filter=''){
+  const fl = filter.toLowerCase();
+  const list = document.getElementById('asset-list');
+  list.innerHTML = '';
+  ASSETS.filter(a => !fl || a.t.toLowerCase().includes(fl) || a.n.toLowerCase().includes(fl))
+    .forEach(a => {
+      const row = document.createElement('div');
+      row.className = 'asset-row'+(sel.includes(a.t)?' on':'');
+      row.innerHTML = `
+        <div class="asset-cb"><svg fill="none" viewBox="0 0 12 12"><path stroke-linecap="round" stroke-linejoin="round" d="M2 6l3 3 5-5"/></svg></div>
+        <div class="asset-logo" style="background:${a.c}">${a.t.slice(0,2)}</div>
+        <div class="asset-info"><div class="asset-ticker">${a.t}</div><div class="asset-co">${a.n}</div></div>
+        <div class="asset-ret ${a.pos?'pos':'neg'}">${a.ret}</div>
+      `;
+      row.onclick = () => toggleAsset(a.t);
+      list.appendChild(row);
+    });
+}
+function filterAssets(v){ renderAssets(v); }
+function toggleAsset(t){
+  const i = sel.indexOf(t);
+  i > -1 ? sel.splice(i,1) : sel.push(t);
+  renderAssets(document.querySelector('.asset-search-bar input').value);
+  renderTable();
+}
+
+function calcW(){
+  if(!sel.length) return {};
+  const w = {};
+  if(method==='equal'){
+    const b = Math.floor(100/sel.length), r = 100-b*sel.length;
+    sel.forEach((t,i) => w[t] = b+(i===0?r:0));
+  } else if(method==='suggest'){
+    const tot = sel.reduce((s,t)=>s+(AI_W[t]||10),0);
+    sel.forEach(t => w[t] = Math.round((AI_W[t]||10)/tot*100));
+  } else {
+    sel.forEach(t => w[t] = customW[t]??Math.floor(100/sel.length));
+  }
+  return w;
+}
+
+function renderTable(){
+  const tbody = document.getElementById('alloc-tbody');
+  const empty = document.getElementById('alloc-empty');
+  if(!sel.length){ tbody.innerHTML=''; empty.style.display='block'; updateStatusBar(0); return; }
+  empty.style.display='none';
+  const w = calcW();
+  let total = 0;
+  tbody.innerHTML = '';
+  sel.forEach(t => {
+    const a = ASSETS.find(x=>x.t===t); if(!a) return;
+    const pct = w[t]||0; total += pct;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div class="alloc-asset">
+          <div class="a-logo" style="background:${a.c}">${a.t.slice(0,2)}</div>
+          <div><div class="a-ticker">${a.t}</div><div class="a-name">${a.n}</div></div>
+        </div>
+      </td>
+      <td>
+        <div class="alloc-weight-cell">
+          ${method==='custom'
+            ? `<input class="w-input" type="number" value="${pct}" min="0" max="100" id="wi-${t}" oninput="updW('${t}',this.value)">`
+            : `<span class="w-static">${pct}%</span>`}
+          <button class="del-btn" onclick="toggleAsset('${t}')">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  updateStatusBar(total);
+}
+
+function updateStatusBar(total){
+  const bar = document.getElementById('alloc-bar');
+  const lbl = document.getElementById('alloc-label');
+  const pct = document.getElementById('alloc-pct');
+  pct.textContent = total+'%';
+  const ok = total===100||!sel.length;
+  bar.className = 'alloc-status-bar'+(ok?'':' err');
+  lbl.textContent = ok ? 'Total allocation' : 'Total allocation — must equal 100%';
+}
+
+function updW(t, v){
+  customW[t] = parseInt(v)||0;
+  const total = sel.reduce((s,tk)=>{const el=document.getElementById('wi-'+tk);return s+(el?parseInt(el.value)||0:customW[tk]||0);},0);
+  updateStatusBar(total);
+}
+
+function setMethod(m, btn){
+  method=m;
+  document.querySelectorAll('.method-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+// ── RULES ──
+function toggleRule(id){
+  rules[id] = !rules[id];
+  const tog = document.getElementById('tog-'+id);
+  const body = document.getElementById('body-'+id);
+  const div = document.getElementById('div-'+id);
+  const card = document.getElementById('rc-'+(id==='r'?'rebalance':id==='sl'?'stoploss':'takeprofit'));
+  tog.classList.toggle('on', rules[id]);
+  if(body) body.style.display = rules[id]?'flex':'none';
+  if(div) div.style.display = rules[id]?'':'none';
+  if(card) card.classList.toggle('on', rules[id]);
+}
+
+function updSlider(id, val){
+  const v = parseInt(val);
+  const valEl = document.getElementById(id+'-val');
+  const slider = document.getElementById(id+'-slider');
+  if(valEl) valEl.textContent = v+'%';
+  if(slider) slider.style.background = `linear-gradient(to right,var(--b600) 0%,var(--b600) ${v}%,var(--g200) ${v}%,var(--g200) 100%)`;
+}
+
+// Init sliders
+updSlider('sl', 15);
+updSlider('tp', 50);
+
+// ── TABS ──
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── HOLDINGS ──
+function renderHoldings(){
+  const tbody = document.getElementById('holdings-tbody');
+  tbody.innerHTML = '';
+  const w = calcW();
+  sel.forEach(t => {
+    const a = ASSETS.find(x=>x.t===t); if(!a) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div class="h-asset">
+          <div class="h-logo" style="background:${a.c}">${a.t.slice(0,2)}</div>
+          <div><div class="h-tick">${a.t}</div><div class="h-name">${a.n}</div></div>
+        </div>
+      </td>
+      <td class="h-industry">${a.ind}</td>
+      <td class="h-price">${a.price}</td>
+      <td class="h-change ${a.pos?'pos':'neg'}">${a.ret}</td>
+      <td class="h-weight">${w[t]||0}%</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('holdings-count').textContent = sel.length+' position'+(sel.length!==1?'s':'');
+}
+
+// ── BACKTEST ──
+function runBacktest(){
+  const loading = document.getElementById('loading');
+  loading.classList.add('show');
+  setTimeout(()=>{
+    loading.classList.remove('show');
+    document.getElementById('bt-empty').style.display='none';
+    document.getElementById('bt-results').classList.add('show');
+    renderHoldings();
+  }, 2000);
+}
+function setTimePeriod(btn){
+  document.querySelectorAll('.time-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
