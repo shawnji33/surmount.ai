@@ -166,11 +166,11 @@ html,body{height:100%;overflow:hidden;font-family:var(--font-family-body);color:
 .builder-card-name{font-size:var(--text-sm);font-weight:500;color:var(--g900);}
 .builder-card-badge{
   display:inline-flex;padding:2px 8px;border-radius:var(--radius-full);
-  font-size:var(--text-xs);font-weight:400;margin-top:2px;
+  font-size:var(--text-xs);font-weight:500;margin-top:2px;border:1px solid transparent;
 }
-.badge-beginner{background:var(--ok50);color:var(--ok700);}
-.badge-intermediate{background:var(--b100);color:var(--b700);}
-.badge-advanced{background:var(--err50);color:var(--err);}
+.badge-beginner{background:var(--color-success-50);border-color:#CBE7CC;color:var(--color-success-700);}
+.badge-intermediate{background:var(--color-brand-50);border-color:var(--color-brand-200);color:var(--color-brand-700);}
+.badge-advanced{background:var(--color-error-50);border-color:var(--color-error-200);color:var(--color-error-700);}
 .badge-ai{
   background:linear-gradient(90deg,rgba(177,224,245,.36) 0%,rgba(204,205,233,.26) 23%,rgba(231,185,221,.24) 48%,rgba(231,208,196,.16) 73%,rgba(231,219,184,.36) 100%);
   border:1px solid rgba(0,0,0,.065);color:rgba(30,30,50,.7);
@@ -466,7 +466,7 @@ html,body{height:100%;overflow:hidden;font-family:var(--font-family-body);color:
 }
 .method-tab:hover{color:var(--g700);}
 .method-tab.active{background:var(--surface);color:var(--g900);box-shadow:var(--shadow-card);}
-.method-tab svg{width:13px;height:13px;stroke:currentColor;}
+.method-tab svg{width:16px;height:16px;stroke:currentColor;}
 
 /* Allocation card */
 .alloc-card{border:1px solid rgba(0,0,0,.09);border-radius:var(--rxl);overflow:hidden;box-shadow:var(--shadow-card);}
@@ -1163,13 +1163,13 @@ html,body{height:100%;overflow:hidden;font-family:var(--font-family-body);color:
           <div class="sb-section-title">Assets allocation</div>
           <div class="method-tabs">
             <button class="method-tab active" onclick="setMethod('equal',this)">
-              <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" d="M4 12h16M4 8h16M4 16h16"/></svg>Equal
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.75 6.75H14.25M3.75 11.25H14.25" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Equal
             </button>
             <button class="method-tab" onclick="setMethod('suggest',this)">
-              <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>Suggest
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.125 16.5H10.875M11.25 11.4948C13.0237 10.6522 14.25 8.8443 14.25 6.75C14.25 3.8505 11.8995 1.5 9 1.5C6.1005 1.5 3.75 3.8505 3.75 6.75C3.75 8.8443 4.97629 10.6522 6.75 11.4948V12C6.75 12.6989 6.75 13.0484 6.86418 13.324C7.01642 13.6916 7.30843 13.9836 7.67597 14.1358C7.95163 14.25 8.30109 14.25 9 14.25C9.69891 14.25 10.0484 14.25 10.324 14.1358C10.6916 13.9836 10.9836 13.6916 11.1358 13.324C11.25 13.0484 11.25 12.6989 11.25 12V11.4948Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Suggest
             </button>
             <button class="method-tab" onclick="setMethod('custom',this)">
-              <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>Custom
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.5 7.49998L10.5 4.49998M1.875 16.125L4.41328 15.843C4.72339 15.8085 4.87845 15.7913 5.02338 15.7443C5.15197 15.7027 5.27434 15.6439 5.38717 15.5695C5.51434 15.4856 5.62466 15.3753 5.84529 15.1547L15.75 5.24998C16.5784 4.42156 16.5784 3.07841 15.75 2.24998C14.9216 1.42156 13.5784 1.42156 12.75 2.24998L2.8453 12.1547C2.62466 12.3753 2.51434 12.4856 2.43048 12.6128C2.35607 12.7256 2.29726 12.848 2.25564 12.9766C2.20872 13.1215 2.19149 13.2766 2.15703 13.5867L1.875 16.125Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Custom
             </button>
           </div>
           <div class="alloc-card">
